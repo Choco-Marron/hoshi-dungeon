@@ -33,7 +33,7 @@
         --panel: #000;
         --line: #f8fcff;
         --ink: #f0efe9;
-        --dim: #9c9ca6;
+        --dim: #a9a9b4;
         --press: #1b1b1f;
         --accent: #f8fcff;
         --accent-ink: #000;
@@ -82,11 +82,22 @@
         min-height: 48px;
         cursor: pointer;
         color: inherit;
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
       }
+      /* キーボード操作でも、今どこを選んでいるか分かるようにする
+         （個別の枠色を持つ場所は、後の規則がそのまま優先される） */
+      button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+        outline: 3px solid var(--line);
+        outline-offset: 3px;
+      }
+      /* 絵のドラッグや長押し保存で、タップ操作が途切れないようにする */
+      img { -webkit-user-drag: none; user-select: none; }
       .wrap {
         max-width: 430px;
         margin: 0 auto;
-        padding: 24px 14px calc(10px + env(safe-area-inset-bottom));
+        padding: 24px 14px calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -131,7 +142,7 @@
       }
       .opt:active { background: var(--press); }
       .opt:disabled { opacity: .35; cursor: default; }
-      .opt .sub { font-size: 11px; color: var(--dim); }
+      .opt .sub { font-size: 12px; line-height: 1.45; color: var(--dim); }
       .opt img {
         width: 56px; height: 56px;
         image-rendering: pixelated;
@@ -359,7 +370,7 @@
         max-width: 430px;
         margin: 0 auto;
         /* 上paddingは、左上固定のもどるボタンにタイトルやアリーナが隠れない高さにする */
-        padding: 84px 14px calc(14px + env(safe-area-inset-bottom));
+        padding: 84px 14px calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
         display: flex;
         flex-direction: column;
         gap: 10px;
@@ -611,8 +622,8 @@
         overflow-wrap: anywhere;
       }
       .collection-sub, .collection-moves {
-        font-size: 10.5px;
-        line-height: 1.35;
+        font-size: 11.5px;
+        line-height: 1.4;
         opacity: .72;
         overflow-wrap: anywhere;
       }
@@ -2050,7 +2061,7 @@
       }
       .partner-seal[hidden] { display: none; }
       .partner-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-      .partner-pos { font-size: 11px; color: var(--dim); }
+      .partner-pos { font-size: 12px; color: var(--dim); }
       .partner-name { font-size: 19px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .partner-detail { font-size: 12px; color: var(--dim); line-height: 1.6; white-space: pre-line; }
       .rules { border: 3px solid var(--hairline); padding: 10px 12px; }
@@ -2589,7 +2600,7 @@
         opacity: .35;
       }
       .issue-pick-item .nm {
-        font-size: 10.5px; line-height: 1.35;
+        font-size: 11.5px; line-height: 1.4;
         text-align: center; overflow-wrap: anywhere;
       }
       .issue-pick-item.selected {
@@ -2670,7 +2681,7 @@
         <div id="mapNodes"></div>
         <img class="map-walker" id="mapWalker" alt="" hidden />
       </div>
-      <p class="route-note" id="routeNote"></p>
+      <p class="route-note" id="routeNote" role="status"></p>
       <button class="opt sound-btn" type="button" data-sound>おと ON</button>
     </section>
 
@@ -2769,7 +2780,7 @@
             <div class="victory-shade" id="victoryShade" aria-hidden="true"></div>
             </div>
           </div>
-          <p class="msg" id="battleLog"></p>
+          <p class="msg" id="battleLog" role="status"></p>
           <p class="battle-result" id="battleResult"></p>
           <p class="battle-reward" id="battleReward" hidden><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAYAAABccqhmAAAAAXNSR0IArs4c6QAAAHhlWElmTU0AKgAAAAgABQESAAMAAAABAAEAAAEaAAUAAAABAAAASgEbAAUAAAABAAAAUgEoAAMAAAABAAIAAIdpAAQAAAABAAAAWgAAAAAAAABIAAAAAQAAAEgAAAABAAKgAgAEAAAAAQAAAQCgAwAEAAAAAQAAAQAAAAAA2xj/+AAAAAlwSFlzAAALEwAACxMBAJqcGAAAABxpRE9UAAAAAgAAAAAAAACAAAAAKAAAAIAAAACAAAAFH6ZNNZAAAATrSURBVHgB7NzBjdtAEETRDcOA4UQckPNwFg7DAfjku6+OwHnQYAIigUZpSqO3AE+Uepp/uv5yCWk/PvwggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAALlBD59/nK881G+PdpDIEvgncN/XnuWruoIlBMggPIN0h4CSQIEkKSrNgLlBAigfIO0h0CSAAEk6aqNQDkBAijfIO0hkCRAAEm6aiNQToAAyjdIewgkCRBAkq7aCJQTIIDyDdIeAkkCBJCkqzYC5QQIoHyDtIdAkgABJOmqjUA5AQIo3yDtIZAkQABJumojcEFgdQB//TuOlcePv8ex8ljN/2I8nN6dwOoBXBn+c+2V4T/XXs1/9/l2fRcEVg8gAaz9j0gX4+H07gQIYO1dwGr+u8+367sgsHoA3QG4A7gYUaeTBAjAHUByvtQuJ0AABFA+otpLEiAAAkjOl9rlBAiAAMpHVHtJAgRAAMn5UrucAAEQQPmIai9JgAAIIDlfapcTIAACKB9R7SUJEAABJOdL7XICBEAA5SOqvSQBAiCA5HypHSYwDfC7fxb/68/jWHm8+teRw+Ot/BUBApj9Bl8Z/nNtAriacOcfEiCAWYgIYPZtxIfD6WSeAAEQwOQuYjo/+Qm3wkMC0w30DMAzgMkMPRxOJ/MEJpt3vpcACGAyQ/kJt8JDApPNI4C14fcQ8OFoO3mHAAF4BuAZwJ2kbPoaAiAAAtg03HcuiwAIgADuJGXT1xAAARDApuG+c1kEQAAEcCcpm76GAAiAADYN953LIgACIIA7Sdn0NQRAAASwabjvXBYBEAAB3EnKpq9ZLYDJ8J3v/f5n7fHt93GsPKbfRpzyn87PprF6ncuabuD0uwDTASSA2ceRp/yn8/M6Sdm00+kGEoA7gMkMbRqr17msyead7yUAApjM0OskZdNOJ5tHAGvDfz578Axg02A+67IIYPYQceUDQAJ4Vko2XocACGDyIHA6PxtH6zUubbqBngGs/TPAnwCvkbPaLgnAHYA7gNp45hsjAAIggHzOalcgAAIggNp45hsjAAIggHzOalcgAAIggNp45hsjAAIggHzOalcgAAIggNp45hsjAAIggHzOYisI8CzA068Tr/4o8HR9HySKRfM5hQmAACYSIIDn5DS2CgEQAAHE4tVfmAAIgAD6cxrrkAAIgABi8eovTAAEQAD9OY11SAAEQACxePUXJgACIID+nMY6JAACIIBYvPoLEwABEEB/TmMdEgABEEAsXv2FCYAACKA/p7EOCYAACCAWr/7CBEAABNCf01iHBEAABBCLV39hAiAAAujPaaxDAiAAAojFq78wARAAAfTnNNYhARAAAcTi1V+YAAiAAPpzGuuQAAiAAGLx6i9MAARAAP05jXVIAARAALF49RcmAAIggP6cxjokAAIggFi8+gsTAAEQQH9OYx0SAAEQQCxe/YUJgAAIoD+nsQ4JgAAIIBav/sIEQAAE0J/TWIcEQAAEEItXf2ECIAACWJfT/wAAAP//IG5KOQAABmVJREFU7d3diVVZFEXhemiNoaHpRAzIAIygAzAYn300BWMwjiMXA2jw27Bc5wzhPs79M/Yas65QUG9vw//+/uffSz7vP/+45PPhy3XJ5+O369r8EXZ/Qvav/75f8nn36eslH5ndV3ZYv/ntFaAOocj/ym6W/3V25TedF/lfWZH/ldX5nTdw+AQKUAewArBvUMpf8xXAsMC6fQUw+y1CBZzOVwBq4HC+AqgApEQqgGGBdfsKoAKoANSixfkKoAKoABYLrEevACqACkAtWpyvACqACmCxwHr0CqACqADUosX5CqACqAAWC6xHrwAqgApALVqcrwAqgApgscB69AqgAqgA1KLF+QqgAqgAFgusR68AKoAKQC1anK8AKoAKYLHAevQKoAKoANSixfkKoAKoABYLrEevACqACkAtWpyvACqACmCxwHr0CqACqADUosX5CqACqAAWC6xHrwAqgApALVqcrwAqgApgscB69AqgAqgA1KLF+QqgAqgAFgusR68AKoAKQC1anK8AKoAKYLHAevQKoAKoANSixfkKoAKoABYLrEevACqACkAtenC+ArECEflOZPvbfg+W98TVK4AK4N2nr9fvfnR+TsxwawABfUD9Kfbhy3XJ5+M3E1jzen/N9w0Ahr/o21sFYAWiAmu+AshiIlABVAC/+/X/ldP5oeEt7AT0AfUnmHz9f2X1K7zm9f6a7xuAO/DoFSoAKxEVWPMVwKP19ctXABVA/wVwj9auUAFUABXAWn394BVABVABuEdrV6gAKoAKYK2+fvAKoAKoANyjtStUABVABbBWXz94BVABVADu0doVKoAKoAJYq68fvAKoACoA92jtCtMFoL8Jp79KrHn9TTzNi7wnsjo/a8W5y8H1AVVgzavAmleBNX9CYllD5+cuHq29hz6gCqx5FVjzKrDmRd4TWZ2fteLc5eD6gCqw5lVgzavAmj8hsayh83MXj9beQx9QBda8Cqx5FVjzIu+JrM7PWnHucnB9QBVY8yqw5lVgzZ+QWNbQ+bmLR2vvoQ+oAmteBda8Cqx5kfdEVudnrTh3Obg+oAqseRVY8yqw5k9ILGvo/NzFo7X30AdUgTWvAmteBda8yHsiq/OzVpy7HFwfUAXWvAqseRVY8yckljV0fu7i0dp76AOqwJpXgTWvAmte5D2R1flZK85dDq4PqAJrXgXWvAqs+RMSyxo6P3fxaO099AFVYM2rwJpXgTUv8p7I6vysFecuB9cHVIE1rwJrXgXW/AmJZQ2dn7t4tPYe+oAqsOZVYM2rwJoXeU9kdX7WinOXg+sDqsCaV4E1rwJr/oTEsobOz108euw9dAA0rwWieZHnRFb5af6xg9/FfxHQAdK8Cqz5ExLLGspP83nwcAI6QJpXgTUv8p7IKj/NP3z8u74OkOZVYM2fkFjWUH6az4CHE9AB0rwKrHmR90RW+Wn+4ePf9XWANK8Ca/6ExLKG8tN8BjycgA6Q5lVgzYu8J7LKT/MPH/+urwOkeRVY8yckljWUn+Yz4OEEdIA0rwJrXuQ9kVV+mn/4+Hd9HSDNq8CaPyGxrKH8NJ8BDyegA6R5FVjzIu+JrPLT/MPHv+vrAGleBdb8CYllDeWn+Qx4OAEdIM2rwJoXeU9klZ/mHz7+XV8HSPMqsOZPSCxrKD/NZ8DDCegAaV4F1rzIeyKr/DT/8PHv+jpAmleBNX9CYllD+Wk+AyIwSkAHeHt+FH6bR2CawHaB9fzT/Ns/AqMEVKDt+VH4bR6BaQLbBdbzT/Nv/wiMElCBtudH4bd5BKYJbBdYzz/Nv/0jMEpABdqeH4Xf5hGYJrBdYD3/NP/2j8AoARVoe34UfptHYJrAdoH1/NP82z8CowRUoO35UfhtHoFpAtsF1vNP82//CIwSUIG250fht3kEpglsF1jPP82//SMwSkAF2p4fhd/mEZgmsF1gPf80//aPQAQiEIEIRCACEYhABCIQgQhEIAIRiEAEIhCBCEQgAhGIQAQiEIEIRCACEYhABCIQgQhEIAIRiEAEIhCBCEQgAhGIQAQiEIEIRCACEYhABCIQgQhEIAIRiEAEIhCBCEQgAhGIQAQiEIEIRCACEYhABCIQgQhEIAIRiEAEIhCBCEQgAhGIQAQiEIEIRCACEYhABCIQgQhEIAIRiEAEIhCBCEQgAhGIQAQiEIEIRCAC/0fgJ1VRCkuIlmzzAAAAAElFTkSuQmCC" alt="" /><span id="battleRewardText"></span></p>
           <p class="battle-doll-reward" id="battleDollReward" hidden><img id="battleDollRewardImg" alt="" /><span id="battleDollRewardText"></span></p>
