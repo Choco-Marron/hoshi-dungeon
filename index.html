@@ -2929,7 +2929,8 @@
           <span class="partner-detail" id="partnerDetail"></span>
         </div>
       </div>
-      <!-- あいぼうはモンスターのカードを読み込んで連れて行く。
+      <!-- あいぼうは自分のモンスターのカードを読み込んで連れて行く。
+           友達の子とIDの無い古いカードは受け付けない。
            カード無しの「ランダムな子」は無い -->
       <button class="opt wide" type="button" id="cardBtn"><img src="data:image/png;base64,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" alt="" />カードを よみこむ</button>
       <p class="battle-note" id="setupNote" role="status" style="text-align:center"></p>
@@ -7204,7 +7205,18 @@
          [0][証の番号…] を足して持つ。クリアした時に持っていた
          おくりものと にんぎょうも、同じ並びの中に192以上の
          番号で持つ（clearItemsToBytes。証の番号は191以下）。
-         証も思い出も無いカードは今までとまったく同じ並びなので、
+         発行した人のプレイヤーID（じゅうみんカード CHC1- のIDと
+         同じ16バイト）は、その後ろに [255][ID 16バイト] を足して
+         持つ（255は証にも思い出にも使わない区切り。モンスター
+         ルーム側の発行と同形式）。証も思い出も無い時は
+         [名前][0][255][ID] になる。IDの中に0や255のバイトが
+         あっても壊れないよう、読む時は末尾16バイトを固定長で
+         切り取る（decodeQrCode）。
+         ベビーは1匹で、ダンジョンでは自分の子だけが戦うので、
+         あいぼうにできるのは、入口で登録したじゅうみんカードと
+         IDが一致するカードだけ。友達の子と、IDの無い古いカードは
+         あいぼうにできない（モンスタールームの中では今まで通り）。
+         証も思い出もIDも無いカードは今までとまったく同じ並びなので、
          既存のカードは変わらない。
          証付きカードを証を知らない古いモンスタールームで読むと、
          名前の後ろの見えない文字として無視され、その子自体は
@@ -7456,6 +7468,27 @@
         "gachaDoku", "gachaKurayami", "gachaShibire", "gachaYakedo",
         "gachaLightOn", "gachaLightOff"];
 
+      /* 発行した人のプレイヤーID（16バイト）の検証。
+         バイト列の形と、32文字の16進文字列の形の両方を受ける。
+         形が違えば null（＝IDの無いカードとして扱う） */
+      function sanitizeOwnerId(v) {
+        if (typeof v === "string" && /^[0-9a-fA-F]{32}$/.test(v)) {
+          var out = [];
+          for (var i = 0; i < 16; i++) {
+            out.push(parseInt(v.slice(i * 2, i * 2 + 2), 16));
+          }
+          return out;
+        }
+        if (!Array.isArray(v) || v.length !== 16) return null;
+        var bytes = [];
+        for (var j = 0; j < 16; j++) {
+          var n = Math.floor(Number(v[j]));
+          if (!(n >= 0 && n <= 255)) return null;
+          bytes.push(n);
+        }
+        return bytes;
+      }
+
       function decodeQrCode(str) {
         var b64 = str.slice(4).replace(/-/g, "+").replace(/_/g, "/");
         while (b64.length % 4) b64 += "=";
@@ -7512,12 +7545,26 @@
            付いていることがある（クリア証カード）。0の手前までが
            名前で、後ろは証（191以下）とクリアの思い出（192以上。
            クリアした時の おくりものと にんぎょう）。
-           付いていない今までのカードはそのまま読める */
-        var nameBytes = [], tailBytes = [], inTail = false;
-        while (pos < bytes.length) {
-          var nb = bytes[pos++];
-          if (!inTail && nb === 0) { inTail = true; continue; }
-          if (inTail) tailBytes.push(nb); else nameBytes.push(nb);
+           さらにその後ろに [255][発行した人のID 16バイト] が
+           付いていることがある（証が無い時は [名前][0][255][ID]。
+           255は証にも思い出にも使わない区切りで、モンスター
+           ルーム側の発行と同形式）。IDの中には0や255のバイトも
+           入りうるので、区切りを探すのではなく、末尾16バイトを
+           固定長で切り取る。証と思い出の番号は1〜254のため、
+           末尾から17バイト目が255（念のため0も受ける）なら、
+           その後ろ16バイトがIDで間違いない。
+           付いていない今までのカードはそのまま読めるが、
+           IDが無いのでダンジョンのあいぼうにはできない */
+        var rest = bytes.slice(pos);
+        var nameEnd = rest.indexOf(0);
+        var nameBytes = nameEnd < 0 ? rest : rest.slice(0, nameEnd);
+        var tailBytes = nameEnd < 0 ? [] : rest.slice(nameEnd + 1);
+        var ownerId = null;
+        if (tailBytes.length >= 17 &&
+            (tailBytes[tailBytes.length - 17] === 255 ||
+             tailBytes[tailBytes.length - 17] === 0)) {
+          ownerId = sanitizeOwnerId(tailBytes.slice(-16));
+          tailBytes = tailBytes.slice(0, -17);
         }
         var tail = splitSealTail(tailBytes);
         var nameRaw = "";
@@ -7529,7 +7576,7 @@
         catch (e2) { return null; }
         return {
           name: sliceName(name), stage: stage, cv: cv, av: av,
-          stats: stats, moves: moves,
+          stats: stats, moves: moves, ownerId: ownerId,
           card: normalizeCard({
             bg: colors[0], photo: colors[1], frame: colors[2],
             text: colors[3], face: QR_FACE_KEYS[faceIdx],
@@ -7574,7 +7621,11 @@
           var nm = sliceName(o.n);
           // カードのデコ：新コードにだけ入っている。無い（旧コード）場合はデコ無しの初期値
           var card = normalizeCard(o.d);
-          return { name: nm, stage: o.st, cv: cv, av: av, stats: { power: clStat(o.p), speed: clStat(o.s), tough: clStat(o.t) }, moves: mv, card: card };
+          // 発行した人のID：入っていれば拾う。無い旧カードは null で、
+          // ダンジョンのあいぼうにはできない
+          var ownerId = sanitizeOwnerId(o.ownerId || o.playerId || o.oid ||
+            (isRecord(o.d) ? o.d.ownerId : null));
+          return { name: nm, stage: o.st, cv: cv, av: av, stats: { power: clStat(o.p), speed: clStat(o.s), tough: clStat(o.t) }, moves: mv, card: card, ownerId: ownerId };
         } catch (e) { return null; }
       }
 
@@ -14434,14 +14485,23 @@
         /* クリアの証と、クリアした時に持っていた おくりものと
            にんぎょう：名前の後ろに [0][証の番号…][思い出の番号…]
            を足す（思い出は192以上。clearItemsToBytes）。
-           どちらも無い時は足さないので、今までのカードのコードは
+           発行した人のIDは、その後ろに [255][ID 16バイト] を足す
+           （証が無い時は [名前][0][255][ID]。モンスタールーム側の
+           発行と同形式）。クリア証カードを
+           発行し直す時も、連れてきた子のIDがそのまま残る。
+           どれも無い時は足さないので、今までのカードのコードは
            1文字も変わらない。証や思い出を知らない古い側でも
            その子はそのまま読み込め、思い出の番号は知らない証と
            して保持され、カードを作り直す時にそのまま書き戻される */
         var tail = c.seals.concat(clearItemsToBytes(c.clearItems));
-        if (tail.length) {
+        var ownerId = sanitizeOwnerId(d.ownerId || d.playerId);
+        if (tail.length || ownerId) {
           bytes.push(0);
           tail.forEach(function (id) { bytes.push(id); });
+          if (ownerId) {
+            bytes.push(255);
+            ownerId.forEach(function (b) { bytes.push(b); });
+          }
         }
         var bin = "";
         bytes.forEach(function (b) { bin += String.fromCharCode(b); });
@@ -15263,7 +15323,8 @@
         $("issueKira").alt = kiraSeal ? kiraSeal.name : "クリアシール";
         paintCardQrBox($("issueQr"), {
           name: data.name || "", stage: data.stage, cv: data.cv, av: data.av,
-          stats: data.stats, moves: data.moves.slice(), card: c
+          stats: data.stats, moves: data.moves.slice(), card: c,
+          ownerId: data.ownerId || null
         });
       }
       $("issueSaveBtn").addEventListener("click", function () {
@@ -17589,15 +17650,25 @@
       renderEntrance();
 
       /* ---- セットアップ ---- */
+      /* あいぼうにできるのは自分の子だけ。ベビーは1匹で、
+         ダンジョンでは隣にいる自分の子だけが戦う。友達の子と、
+         発行した人のIDが無い古いカードは受け付けない
+         （友達のカードが使えるのはモンスタールームの中だけ） */
+      function monsterCardIsOwn(data) {
+        var ownerId = data ? sanitizeOwnerId(data.ownerId) : null;
+        return !!(ownerId && playerCardState.card &&
+          playerIdKey(ownerId) ===
+            playerIdKey(playerCardState.card.playerId));
+      }
       function renderPartner() {
         if (!partner) {
-          /* まだ相棒がいない。モンスターのカードを読み込むまで
-             ダンジョンへは進めない */
+          /* まだ相棒がいない。自分のモンスターのカードを
+             読み込むまでダンジョンへは進めない */
           $("partnerImg").hidden = true;
           $("partnerSeal").hidden = true;
           $("partnerName").textContent = "まだ いないよ";
           $("partnerDetail").textContent =
-            "モンスターの カードを よみこんでね";
+            "じぶんの モンスターの カードを よみこんでね";
           $("startBtn").disabled = true;
           return;
         }
@@ -17624,6 +17695,12 @@
         readCardImage(file,
           function () { return !$("setupScreen").hidden; },
           function (data) {
+            if (!monsterCardIsOwn(data)) {
+              /* 友達の子・IDの無い古いカード。今の相棒はそのまま */
+              $("setupNote").textContent =
+                "この子は　いっしょに　いけないみたい…";
+              return;
+            }
             partner = data;
             partnerFromCard = true;
             $("setupNote").textContent = partnerName(data) + "が あいぼうに なった！";
@@ -17635,13 +17712,34 @@
       $("startBtn").addEventListener("click", function () {
         if (!partner) {
           $("setupNote").textContent =
-            "モンスターの カードを よみこんでね";
+            "じぶんの モンスターの カードを よみこんでね";
+          return;
+        }
+        if (!monsterCardIsOwn(partner)) {
+          /* 相棒を読み込んだ後にじゅうみんカードが変わった時 */
+          partner = null;
+          partnerFromCard = false;
+          renderPartner();
+          $("setupNote").textContent =
+            "この子は　いっしょに　いけないみたい…";
           return;
         }
         newRun();
         showMap();
       });
       $("againBtn").addEventListener("click", function () {
+        if (!monsterCardIsOwn(partner)) {
+          partner = null;
+          partnerFromCard = false;
+          $("resultScreen").hidden = true;
+          $("mapScreen").hidden = true;
+          $("setupScreen").hidden = false;
+          renderPartner();
+          $("setupNote").textContent =
+            "この子は　いっしょに　いけないみたい…";
+          syncBgm();
+          return;
+        }
         newRun();
         showMap();
       });
