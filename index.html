@@ -2066,6 +2066,9 @@
         touch-action: pan-y;
         overscroll-behavior: contain;
       }
+      /* 中身が画面より長い時は、縮めずにスクロールさせる
+         （ボタン同士が重なるのを防ぐ） */
+      #setupScreen > *, #resultScreen > * { flex: none; }
       .battle-title .sub { font-size: 13px; color: var(--dim); letter-spacing: .1em; }
       .partner-box {
         border: 3px solid var(--line); background: var(--panel);
@@ -2093,31 +2096,111 @@
          高さが伸びた時も中央に来るよう justify-content も付ける */
       .start-btn { font-size: 18px; padding: 12px 6px 16px; justify-content: center; }
       .sound-btn { align-self: center; min-height: 40px; padding: 4px 18px; font-size: 13px; }
-      /* じゅうみんカード（プレイヤーカード）：開始画面の欄と、
-         結果画面の発行カード。相棒の欄と同じ
-         白い3px枠・四角い角でそろえる */
-      .player-card-box {
-        border: 3px solid var(--hairline); background: var(--panel);
-        padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+      /* 入口画面：じゅうみんカードが無いと入れない。
+         ドードータウンの入口と文法をそろえる（黒い星空＋
+         本人の描いた「せんたくし」枠のボタン。上下ギリギリには
+         置かない）。開くたびにここから始まる */
+      #entranceScreen {
+        position: fixed; inset: 0; z-index: 20;
+        background: #000; color: #f2f0e6;
+        overflow-y: auto;
+        transition: opacity 0.65s ease;
       }
-      .player-card-head { display: flex; align-items: center; gap: 10px; }
-      .player-card-head img {
-        width: 56px; height: 56px; image-rendering: pixelated; flex: none;
+      #entranceScreen.leaving { opacity: 0; pointer-events: none; }
+      #entranceStars {
+        position: fixed; inset: 0;
+        width: 100%; height: 100%;
+        pointer-events: none;
       }
-      .player-card-text {
-        flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;
+      #entranceInner {
+        position: relative;
+        min-height: 100%;
+        max-width: 560px; margin: 0 auto;
+        padding: var(--edge-top) 20px var(--edge-bottom);
+        display: flex; flex-direction: column;
+        align-items: center; justify-content: center;
       }
-      .player-card-label { font-size: 12px; color: var(--dim); }
-      .player-card-name {
-        font-size: 17px; line-height: 1.35;
-        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      /* 登録しているじゅうみんカード。そのままの姿で見せる */
+      #entranceCardImg {
+        display: block;
+        width: min(440px, calc(100vw - 40px));
+        height: auto;
+        margin: 0 0 30px;
+        filter: drop-shadow(0 10px 34px rgba(0, 0, 0, 0.55));
       }
-      .player-card-detail {
-        font-size: 12px; color: var(--dim); line-height: 1.6; white-space: pre-line;
+      #entranceCardImg.pop { animation: entrance-card-pop 0.38s cubic-bezier(0.2, 1.6, 0.4, 1); }
+      @keyframes entrance-card-pop {
+        0% { opacity: 0; transform: scale(0.82); }
+        100% { opacity: 1; transform: scale(1); }
       }
-      .player-card-btns { display: flex; gap: 8px; }
-      .player-card-btns .opt { flex: 1; padding: 8px 2px; font-size: 14px; }
-      #playerCardNote { text-align: center; }
+      .frame-btn {
+        display: block;
+        width: min(360px, calc(100vw - 40px));
+        min-height: 64px;
+        padding: 10px 22px;
+        font-family: inherit;
+        text-align: center;
+        letter-spacing: 0.06em;
+        background: #000;
+        color: #f2f0e6;
+        border: 8px solid transparent;
+        border-radius: 0;
+        border-image-source: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAACACAYAAAB9V9ELAAACa0lEQVR4nO3cQWoDMRAAQY/Z/39Z+YEnsIlZ6KqrdNBNjWA0r8U552x7AIBnmZn5tP7+1kEAgOcQAAAQJAAAIEgAAECQAACAIAEAAEECAACC5u6c/zJmCAD8g7vf9HgBAIAgAQAAQQIAAIIEAAAECQAACBIAABAkAAAg6No2mPMHgOfZ7uftnwAvAAAQJAAAIEgAAECQAACAIAEAAEECAACCBAAABAkAAAgSAAAQJAAAIEgAAECQAACAIAEAAEECAACCBAAABAkAAAgSAAAQJAAAIEgAAECQAACAIAEAAEECAACCBAAABAkAAAgSAAAQJAAAIEgAAECQAACAIAEAAEECAACCBAAABAkAAAgSAAAQJAAAIEgAAECQAACAIAEAAEECAACCBAAABAkAAAgSAAAQJAAAIEgAAECQAACAIAEAAEECAACCBAAABAkAAAgSAAAQJAAAIEgAAECQAACAIAEAAEECAACCBAAABAkAAAgSAAAQJAAAIEgAAECQAACAIAEAAEECAACCBAAABAkAAAgSAAAQJAAAIEgAAECQAACAIAEAAEECAACCBAAABAkAAAgSAAAQJAAAIEgAAECQAACAIAEAAEECAACCBAAABAkAAAgSAAAQJAAAIEgAAECQAACAIAEAAEECAACCBAAABAkAAAgSAAAQJAAAIEgAAECQAACAIAEAAEECAACCBAAABF3bhnPOx/WZ+bPDAAC/s93PGy8AABAkAAAgSAAAQJAAAIAgAQAAQQIAAIIEAAAErUP85+6gIQDwdbN81OMFAACCBAAABAkAAAgSAAAQJAAAIEgAAECQAACAoB//Zhj+cYexnwAAAABJRU5ErkJggg==);
+        border-image-slice: 16 fill;
+        border-image-width: 8px;
+        border-image-repeat: stretch;
+        image-rendering: pixelated;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .frame-btn:active { color: #ffd75e; transform: translateY(2px); }
+      .frame-btn:focus-visible { outline: 3px solid #ffd75e; outline-offset: 2px; }
+      #entranceNote {
+        margin: 0 0 26px;
+        text-align: center;
+        font-size: 17px;
+        letter-spacing: 0.08em;
+        line-height: 1.7;
+        color: #f2f0e6;
+      }
+      #entranceEnterBtn { font-size: 22px; }
+      #entranceCardBtn { font-size: 18px; margin-top: 16px; }
+      #entranceEnterBtn[hidden] + #entranceCardBtn { margin-top: 0; }
+      /* カードが無い人への、まちやくばへの入口。
+         未登録の時だけ、読み込むボタンと同じ枠でその下に出す */
+      #entranceTownHallLink {
+        margin-top: 16px;
+        font-size: 18px;
+        text-decoration: none;
+      }
+      #entranceStatus {
+        margin: 18px 0 0;
+        min-height: 24px;
+        text-align: center;
+        font-size: 15px;
+        line-height: 1.7;
+        letter-spacing: 0.08em;
+        color: #b9bcd0;
+        white-space: pre-line;
+        opacity: 1;
+        transition: opacity 0.5s ease;
+      }
+      #entranceStatus.fade { opacity: 0; }
+      /* ホーム画面に追加していない人への一言。
+         追加済み（単独表示）の時は出さない */
+      #entranceHomeNote {
+        margin: 22px 0 0;
+        text-align: center;
+        font-size: 14px;
+        letter-spacing: 0.08em;
+        line-height: 1.7;
+        color: #b9bcd0;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #entranceScreen { transition: none; }
+        #entranceCardImg.pop { animation: none; }
+        #entranceStatus { transition: none; }
+      }
       #playerRewardBox { display: flex; flex-direction: column; gap: 10px; }
       /* 発行カード：カード作りツールで作ったカードとまったく同じ
          見た目（チェキ横 86:54。左に写真、右にQR、名前は写真の
@@ -2817,8 +2900,25 @@
   </head>
   <body>
 
+    <!-- ===== 入口：じゅうみんカードが無いと入れない =====
+         開くたびにここから。未登録なら読み込む／つくるだけ、
+         登録済みならカードと「ダンジョンにむかう」が出る。
+         並びと文言はドードータウンの入口とそろえる -->
+    <section id="entranceScreen" aria-label="ほしのダンジョンの入口">
+      <canvas id="entranceStars" aria-hidden="true"></canvas>
+      <div id="entranceInner">
+        <img id="entranceCardImg" alt="よみこんだ じゅうみんカード" hidden />
+        <p id="entranceNote">じゅうみんカードが　ないと<br />はいれないよ</p>
+        <button id="entranceEnterBtn" class="frame-btn" type="button" hidden>ダンジョンにむかう</button>
+        <button id="entranceCardBtn" class="frame-btn" type="button">じゅうみんカードを　よみこむ</button>
+        <a id="entranceTownHallLink" class="frame-btn" href="https://choco-dinosaur.pages.dev/card.html">じゅうみんカードをつくる</a>
+        <p id="entranceStatus" aria-live="polite"></p>
+        <p id="entranceHomeNote">ホーム画面に　ついかすると<br />つづきから　あそべるよ</p>
+      </div>
+    </section>
+
     <!-- ===== セットアップ：相棒を決める ===== -->
-    <section class="screen" id="setupScreen">
+    <section class="screen" id="setupScreen" hidden>
       <h1 class="battle-title">ほしのダンジョン</h1>
       <p class="battle-intro">ほしぞらをすすもう</p>
       <div class="partner-box">
@@ -2829,31 +2929,11 @@
           <span class="partner-detail" id="partnerDetail"></span>
         </div>
       </div>
-      <div class="row two">
-        <button class="opt" type="button" id="cardBtn"><img src="data:image/png;base64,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" alt="" />カードを よみこむ</button>
-        <button class="opt" type="button" id="randomPartnerBtn"><img src="data:image/png;base64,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" alt="" />ランダムな子</button>
-      </div>
+      <!-- あいぼうはモンスターのカードを読み込んで連れて行く。
+           カード無しの「ランダムな子」は無い -->
+      <button class="opt wide" type="button" id="cardBtn"><img src="data:image/png;base64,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" alt="" />カードを よみこむ</button>
       <p class="battle-note" id="setupNote" role="status" style="text-align:center"></p>
-      <button class="opt wide start-btn" type="button" id="startBtn">ダンジョンへもぐる</button>
-      <!-- じゅうみんカード（プレイヤーカード）：任意。読み込んでおくと
-           クリアのたびに ほしくずが カードへ入る。一度読み込めば
-           次回以降も覚えていて、ここでは「こうしんする」だけ出す
-           （累計は見せず、手動の発行・解除も置かない。更新カードの
-           発行は冒険の終わりに行う） -->
-      <div class="player-card-box" id="playerCardBox">
-        <div class="player-card-head">
-          <img src="data:image/png;base64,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" alt="" />
-          <div class="player-card-text">
-            <span class="player-card-label">じゅうみんカード</span>
-            <span class="player-card-name" id="playerCardName"></span>
-            <span class="player-card-detail" id="playerCardDetail"></span>
-          </div>
-        </div>
-        <div class="player-card-btns">
-          <button class="opt" type="button" id="playerCardLoadBtn">じゅうみんカードを よみこむ</button>
-        </div>
-        <p class="battle-note" id="playerCardNote" role="status"></p>
-      </div>
+      <button class="opt wide start-btn" type="button" id="startBtn" disabled>ダンジョンへもぐる</button>
       <div class="rules">
         <p>
           ・マスを えらんで、したから うえへ すすむ<br />
@@ -2861,7 +2941,7 @@
           ・ダンジョンは 3かいそう。ふかいほど てきが つよい<br />
           ・ボスを たおすと おうかん。1かいそうは きん、2かいそうは プラチナ、3かいそうは ダイヤモンド<br />
           ・おうかんを もって かえるか、もっと ふかくへ すすむか えらべる。まけても おうかんは のこるよ<br />
-          ・じゅうみんカードを よみこんでいると、クリアのたびに ほしくずが もらえるよ（きん25こ／プラチナ50こ／ダイヤモンド100こ。一番高い おうかんの分だけ）<br />
+          ・クリアのたびに じゅうみんカードへ ほしくずが もらえるよ（きん25こ／プラチナ50こ／ダイヤモンド100こ。一番高い おうかんの分だけ）<br />
           ・つぎのマスまで 見えて、その先は 線が 闇に 消えていく<br />
           ・3択の 2つの道と もう1つの道で、その先のマスが きまる<br />
           ・HPと じょうたいいじょうは、つぎのマスへ そのまま<br />
@@ -3201,7 +3281,8 @@
          技・性質・状態異常・演出・効果音・バトルBGMは原文のまま切り出し、
          入口（startBattle の呼び出し）と出口（決着後の報酬・戻り先）だけを
          ダンジョン側に接続している。モンスタールームのセーブは読まない・
-         書かない（相棒はカード読み込みかランダムな子、その場限り）。
+         書かない（相棒はモンスターのカード読み込み、その場限り）。
+         入口では じゅうみんカードが必須で、無いと開始画面へ進めない。
          じゅうみんカード（プレイヤーカード、CHC1-）だけは例外で、
          読み込んだカードと ほしくずの累計をダンジョン側で覚える
          （連携の詳細は「じゅうみんカード連携」の節）。
@@ -15228,9 +15309,9 @@
       var mapNodeEls = {};
       var mapLineAnim = 0;
       var mapWalkAnim = 0;
-      var partner = makeRandomFoe(2); // 既定の相棒はランダムな大人（つよい敵と同じ作り方）
+      var partner = null; // 相棒はモンスターのカードを読み込むまでいない
       /* 相棒の出どころ：カードを読み込んで連れてきた子だけ、
-         クリア時に証カードを発行できる。ランダムな子では出ない */
+         クリア時に証カードを発行できる */
       var partnerFromCard = false;
       /* マスの絵は本人の dungeon_tile_*.png（枠付き）。
          スタート／バトル／イベント／かいふく／おくりもの／ショップは
@@ -16499,7 +16580,7 @@
         var d = dungeon;
         /* 手に入れた王冠は、深くで負けても・あきらめても残る。
            発行できるのはカードを読み込んで連れてきた子だけ
-           （ランダムな子・王冠なしでは発行画面は現れない） */
+           （王冠なしでは発行画面は現れない） */
         var crown = d.clearedFloor > 0 ? crownSealForFloor(d.clearedFloor) : null;
         /* じゅうみんカードの ほしくず報酬は冒険の終わりにここで
            1回だけ入る。一番高い王冠の分だけ（深くで負けても・
@@ -16555,9 +16636,10 @@
          発行する。報酬は一番高い王冠の分だけ（きん25／プラチナ50／
          ダイヤモンド100。深く進んでも積み重ならない）。深くで
          負けても・あきらめても、取った王冠の分は入る。
-         カードは任意で、無くても今まで通り遊べる。その場合の
-         報酬は「まっている分」として覚え、次にカードを読み込んだ
-         時にまとめて入る。発行したカードを保存し忘れても、
+         カードは必須で、入口で読み込まないと開始画面へ進めない。
+         必須化より前に稼いだ「まっている分」が残っていれば、
+         次にカードを読み込んだ時にまとめて入る。
+         発行したカードを保存し忘れても、
          ダンジョン側が累計を覚えているので次回発行で消えない
          （古いカード画像を読み直しても累計は戻らない）。
          累計が覚えている最大値より小さいカードは古い画像なので、
@@ -16578,7 +16660,7 @@
       };
       var playerCardStorageOk = true;
       var playerCardReadSeq = 0;
-      var playerCardLoadSource = "setup"; // "setup"／"result"
+      var playerCardLoadSource = "entrance"; // "entrance"／"result"
       var playerCardFileCache = { payload: null, file: null };
 
       function nonNegInt(v) {
@@ -16862,36 +16944,120 @@
         }
         return reward;
       }
-      /* ---- 開始画面の欄 ----
-         初回（未登録）は今まで通り案内と「よみこむ」を出す。
-         一度読み込んだ後は名前と「こうしんする」だけにして、
-         ほしくずの累計は見せない。こうしんするを押すと
-         カード画像を選んで読み直せる（名前やデコを変えた時用）。
-         手動の「カードを はっこう」「はずす」は置かない
-         （更新カードの発行は冒険の終わりに行う） */
-      function renderPlayerCard() {
-        var st = playerCardState;
-        var card = st.card;
-        var detail = "";
+      /* ---- 入口画面 ----
+         じゅうみんカードが必須。開くたびにここから始まり、
+         未登録なら「じゅうみんカードが　ないと　はいれないよ」と
+         「じゅうみんカードを　よみこむ」「じゅうみんカードをつくる」
+         （まちやくばへの入口）だけを出し、進むボタンは出さない。
+         登録済みなら覚えているカードを表示し、
+         「ダンジョンにむかう」と「じゅうみんカードをへんこうする」
+         を出す。並びと文言はドードータウンの入口とそろえる。
+         カードの絵は縮小して覚えておき、次回起動時もそのまま出す
+         （ドードータウン入口と同じ方式）。絵は登録内容から描き直す
+         ので、冒険の終わりに更新カードを発行したら、入口の絵も
+         最新に差し替わる。ほしくずの累計は見せない */
+      var ENTRANCE_CARD_IMG_KEY = "hoshi-dungeon-entrance-card-img-v1";
+      var entranceStatusTimer = null;
+      var entranceImgPayload = null; // 今出している絵のカードの中身
+      function showEntranceStatus(message, clearAfterMs) {
+        var el = $("entranceStatus");
+        if (entranceStatusTimer) {
+          clearTimeout(entranceStatusTimer);
+          entranceStatusTimer = null;
+        }
+        el.classList.remove("fade");
+        el.textContent = message;
+        if (clearAfterMs) {
+          entranceStatusTimer = setTimeout(function () {
+            el.classList.add("fade");
+            entranceStatusTimer = setTimeout(function () {
+              el.textContent = "";
+              el.classList.remove("fade");
+              entranceStatusTimer = null;
+            }, 500);
+          }, clearAfterMs);
+        }
+      }
+      function showEntranceCardImage(src, pop) {
+        var img = $("entranceCardImg");
+        img.src = src;
+        img.hidden = false;
+        if (pop) {
+          img.classList.remove("pop");
+          void img.offsetWidth;
+          img.classList.add("pop");
+        }
+      }
+      /* 覚えている絵を取り出す。今の登録内容と中身が同じ時だけ使う
+         （更新カードを発行した後は中身が変わるので、描き直す） */
+      function recallEntranceCardImage(payload) {
+        try {
+          var saved = JSON.parse(
+            window.localStorage.getItem(ENTRANCE_CARD_IMG_KEY));
+          if (saved && saved.payload === payload &&
+              typeof saved.img === "string" &&
+              saved.img.indexOf("data:image/") === 0) return saved.img;
+        } catch (e) { /* 覚えられていなければ描き直す */ }
+        return null;
+      }
+      function rememberEntranceCardImage(payload, src) {
+        try {
+          window.localStorage.setItem(ENTRANCE_CARD_IMG_KEY,
+            JSON.stringify({ payload: payload, img: src }));
+        } catch (e) { /* おぼえられなくても、この画面では出したまま */ }
+      }
+      /* 入口に出すカードの絵を今の登録内容にそろえる。
+         発行カードと同じ描き方で描いて、幅880pxへ縮小して覚える。
+         描き直しが終わるまでは前の絵を出したままにする */
+      function refreshEntranceCardImage(pop) {
+        var card = playerCardState.card;
+        if (!card) return;
+        var payload = encodePlayerCard(card);
+        if (entranceImgPayload === payload &&
+            !$("entranceCardImg").hidden) return;
+        var saved = recallEntranceCardImage(payload);
+        if (saved) {
+          entranceImgPayload = payload;
+          showEntranceCardImage(saved, pop);
+          return;
+        }
+        renderPlayerCardCanvas().then(function (cv) {
+          if (!playerCardState.card ||
+              encodePlayerCard(playerCardState.card) !== payload) return;
+          var scale = Math.min(1, 880 / cv.width);
+          var small = document.createElement("canvas");
+          small.width = Math.round(cv.width * scale);
+          small.height = Math.round(cv.height * scale);
+          small.getContext("2d").drawImage(cv, 0, 0,
+            small.width, small.height);
+          var src = small.toDataURL("image/png");
+          entranceImgPayload = payload;
+          rememberEntranceCardImage(payload, src);
+          showEntranceCardImage(src, pop);
+        }).catch(function () { /* 絵が出なくても入口では止まらない */ });
+      }
+      function renderEntrance(pop) {
+        var card = playerCardState.card;
+        $("entranceEnterBtn").hidden = !card;
+        $("entranceNote").hidden = !!card;
+        $("entranceTownHallLink").hidden = !!card;
+        $("entranceCardBtn").textContent = card
+          ? "じゅうみんカードをへんこうする"
+          : "じゅうみんカードを　よみこむ";
         if (card) {
-          $("playerCardName").textContent =
-            playerCardDisplayName(card) + "の カード";
+          refreshEntranceCardImage(!!pop);
         } else {
-          $("playerCardName").textContent = "まだ よみこんでいないよ";
-          detail = st.pending > 0
-            ? "ほしくず " + st.pending + "こが まっているよ\n" +
-              "よみこむと うけとれるよ"
-            : "よみこむと クリアで ほしくずが もらえるよ\n" +
-              "なくても そのまま あそべるよ";
+          entranceImgPayload = null;
+          $("entranceCardImg").hidden = true;
         }
         if (!playerCardStorageOk) {
-          detail += (detail ? "\n" : "") +
-            "この画面では カードを おぼえられないよ";
+          showEntranceStatus("この画面では カードを おぼえられないよ");
         }
-        $("playerCardDetail").textContent = detail;
-        $("playerCardDetail").hidden = !detail;
-        $("playerCardLoadBtn").textContent =
-          card ? "こうしんする" : "じゅうみんカードを よみこむ";
+      }
+      /* ホーム画面から開いている時は、追加の案内は要らない */
+      if (window.matchMedia("(display-mode: standalone)").matches ||
+          window.navigator.standalone) {
+        $("entranceHomeNote").hidden = true;
       }
       /* ---- 発行カードの表示と保存 ----
          カード作りツールで作ったカードとまったく同じ見た目にする。
@@ -17131,7 +17297,10 @@
         return Promise.all([loadPlayerCardImg(playerFaceSrc()),
                             loadPlayerCardImg(playerClothesSrc()),
                             loadPlayerCardImg(playerEyesSrc()),
-                            document.fonts.load('100px "DotGothic16"')]
+                            /* フォントが読めなくてもカード自体は描く
+                               （入口の絵がいつまでも出ないのを防ぐ） */
+                            document.fonts.load('100px "DotGothic16"')
+                              .catch(function () { return null; })]
                            .concat(stickerImgs))
           .then(function (imgs) {
             frame(G.photo, playerDecoHex(3), function (x, y, size) {
@@ -17200,7 +17369,7 @@
               /* 保存できた分は「ほぞんが まだ」から外す */
               playerCardState.unissued = 0;
               savePlayerCardState();
-              renderPlayerCard();
+              renderEntrance();
               note.textContent = "ほぞん できたよ";
               note.hidden = false;
             }, function (err) {
@@ -17281,67 +17450,128 @@
         $("playerRewardGuide").hidden = !st.card;
         $("playerRewardLoadBtn").hidden = !!st.card;
         $("playerIssueSaveNote").hidden = true;
-        if (st.card) paintPlayerIssue("playerIssue");
+        if (st.card) {
+          paintPlayerIssue("playerIssue");
+          /* 更新カードを発行したら、入口に覚えているカードも
+             最新に差し替える */
+          refreshEntranceCardImage(false);
+        }
       }
       /* ---- カード画像の読み込み ---- */
       function readPlayerCardImage(file, source) {
         var seq = ++playerCardReadSeq;
-        var note = source === "result"
-          ? $("playerIssueSaveNote") : $("playerCardNote");
-        note.textContent = "よみこんでいるよ…";
-        note.hidden = false;
+        var note = $("playerIssueSaveNote");
+        function say(message) {
+          if (source === "entrance") {
+            showEntranceStatus(message);
+          } else {
+            note.textContent = message;
+            note.hidden = false;
+          }
+        }
+        say("よみこんでいるよ…");
         qrDecodeImageFile(file, function (text, loadFailed) {
           if (seq !== playerCardReadSeq) return;
           if (loadFailed) {
-            note.textContent = "がぞうを よみこめなかった…";
-            note.hidden = false;
+            say("がぞうを よみこめなかった…");
             return;
           }
           if (!text) {
-            note.textContent = "カードの QRが よめなかった…";
-            note.hidden = false;
+            say("カードの QRが よめなかった…");
             return;
           }
           var trimmed = text.trim();
           if (/^NM[12]-/.test(trimmed)) {
-            note.textContent = "それは モンスターの カードだよ";
-            note.hidden = false;
+            say("それは モンスターの カードだよ");
             return;
           }
           var data = decodePlayerCard(trimmed);
           if (!data) {
-            note.textContent = "じゅうみんカードじゃ なかった…";
-            note.hidden = false;
+            say("じゅうみんカードじゃ なかった…");
             return;
           }
           var info = registerPlayerCard(data);
           sfx.sparkle();
-          renderPlayerCard();
-          if (source === "result") {
+          renderEntrance(source === "entrance");
+          if (source === "entrance") {
+            /* 古い画像の時は登録内容を保っているので、名前も
+               古い画像のものではなく今の登録名で出す */
+            var registeredName = playerCardState.card.name.trim();
+            showEntranceStatus(
+              (registeredName
+                ? registeredName + "でとうろくしたよ！"
+                : "とうろくしたよ！") +
+              (info.appliedPending > 0
+                ? "\nほしくず " + info.appliedPending + "こも うけとったよ"
+                : ""), 3000);
+          } else if (source === "result") {
             renderPlayerRewardBox(info.appliedPending > 0
               ? "ほしくず " + info.appliedPending + "こを うけとったよ！\n" +
                 "あたらしい カードを はっこうしたよ"
               : null);
-          } else {
-            /* 古い画像の時は登録内容を保っているので、名前も
-               古い画像のものではなく今の登録名で出す */
-            note.textContent =
-              playerCardDisplayName(playerCardState.card) +
-              "の カードを よみこんだよ！" +
-              (info.keptAppearance
-                ? "まえの カードだったから、なまえと デコは そのままだよ"
-                : "") +
-              (info.appliedPending > 0
-                ? "ほしくず " + info.appliedPending + "こも うけとったよ"
-                : "");
-            note.hidden = false;
           }
         });
       }
-      $("playerCardLoadBtn").addEventListener("click", function () {
-        playerCardLoadSource = "setup";
+      $("entranceCardBtn").addEventListener("click", function () {
+        playerCardLoadSource = "entrance";
         $("playerCardFile").click();
       });
+      /* 「ダンジョンにむかう」：じゅうみんカードを読み込んだ
+         時だけ進める。星空が消えて、開始画面が現れる */
+      $("entranceEnterBtn").addEventListener("click", function () {
+        if (!playerCardState.card) {
+          showEntranceStatus("じゅうみんカードが　ないと　はいれないよ", 4000);
+          return;
+        }
+        $("setupScreen").hidden = false;
+        $("entranceScreen").classList.add("leaving");
+        setTimeout(function () { $("entranceScreen").hidden = true; }, 700);
+        syncBgm();
+      });
+      /* 入口画面の星空（ドードータウンの入口と同じ） */
+      (function entranceStarfield() {
+        var cv = $("entranceStars");
+        var ctx = cv.getContext("2d");
+        var stars = [];
+        var reduced =
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        function resize() {
+          cv.width = window.innerWidth;
+          cv.height = window.innerHeight;
+          stars = [];
+          var n = Math.floor(cv.width * cv.height / 6500);
+          for (var i = 0; i < n; i++) {
+            stars.push({ x: Math.random() * cv.width,
+                         y: Math.random() * cv.height,
+                         r: Math.random() < 0.12 ? 2 : 1,
+                         p: Math.random() * Math.PI * 2,
+                         s: 0.4 + Math.random() * 0.9 });
+          }
+          draw(0);
+        }
+        function draw(t) {
+          ctx.fillStyle = "#000000";
+          ctx.fillRect(0, 0, cv.width, cv.height);
+          for (var i = 0; i < stars.length; i++) {
+            var st = stars[i];
+            var a = reduced ? 0.85
+              : 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * 0.001 * st.s + st.p));
+            ctx.fillStyle = "rgba(240,242,255," + a.toFixed(3) + ")";
+            ctx.fillRect(st.x, st.y, st.r, st.r);
+          }
+        }
+        window.addEventListener("resize", function () {
+          if (!$("entranceScreen").hidden) resize();
+        });
+        resize();
+        if (!reduced) {
+          (function loop(t) {
+            if ($("entranceScreen").hidden) return; // 進んだら止める
+            draw(t || 0);
+            requestAnimationFrame(loop);
+          })(0);
+        }
+      })();
       $("playerRewardLoadBtn").addEventListener("click", function () {
         playerCardLoadSource = "result";
         $("playerCardFile").click();
@@ -17356,10 +17586,23 @@
           $("playerIssueSaveNote"));
       });
       loadPlayerCardState();
-      renderPlayerCard();
+      renderEntrance();
 
       /* ---- セットアップ ---- */
       function renderPartner() {
+        if (!partner) {
+          /* まだ相棒がいない。モンスターのカードを読み込むまで
+             ダンジョンへは進めない */
+          $("partnerImg").hidden = true;
+          $("partnerSeal").hidden = true;
+          $("partnerName").textContent = "まだ いないよ";
+          $("partnerDetail").textContent =
+            "モンスターの カードを よみこんでね";
+          $("startBtn").disabled = true;
+          return;
+        }
+        $("partnerImg").hidden = false;
+        $("startBtn").disabled = false;
         $("partnerImg").src = monsterImg(partner.stage, partner.cv, partner.av);
         /* 王冠付きカードの子なら、相棒の右上に一番豪華な王冠を
            出す（証がQRから読めている目印） */
@@ -17389,13 +17632,12 @@
           },
           function (msg) { $("setupNote").textContent = msg; });
       });
-      $("randomPartnerBtn").addEventListener("click", function () {
-        partner = makeRandomFoe(2);
-        partnerFromCard = false;
-        $("setupNote").textContent = "";
-        renderPartner();
-      });
       $("startBtn").addEventListener("click", function () {
+        if (!partner) {
+          $("setupNote").textContent =
+            "モンスターの カードを よみこんでね";
+          return;
+        }
         newRun();
         showMap();
       });
@@ -17408,7 +17650,7 @@
         $("mapScreen").hidden = true;
         $("setupScreen").hidden = false;
         renderPartner();
-        renderPlayerCard();
+        renderEntrance();
         syncBgm();
       });
       document.querySelectorAll("[data-sound]").forEach(function (btn) {
@@ -17422,9 +17664,11 @@
           syncBgm();
         });
       });
-      /* ページ自体はスクロールさせない（バトル画面とセットアップの中だけ許す） */
+      /* ページ自体はスクロールさせない（入口・バトル画面・
+         セットアップの中だけ許す） */
       document.addEventListener("touchmove", function (e) {
         if (battleBg.classList.contains("on") && battleBg.contains(e.target)) return;
+        if (!$("entranceScreen").hidden && $("entranceScreen").contains(e.target)) return;
         if (!$("setupScreen").hidden && $("setupScreen").contains(e.target)) return;
         if (!$("resultScreen").hidden && $("resultScreen").contains(e.target)) return;
         e.preventDefault();
