@@ -2510,6 +2510,9 @@
            paintTechouCard が差し替える */
         --card-frame: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAABgCAYAAADy8ayIAAABfklEQVR4nO3aQQqDMBBAUS3ewU3vf832AiWRWovw39smCzfzCYzrvj+XidfsAnBb6+jw8a+vAO5HACBMACBMACBMACBMACBMACBsW87v+Yd7RuBSs/kdnnsBQJgAQJgAQJgAQJgAQJgAQJgAQNh24I49P9zXbD79BwB8JgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQJgAQth2485qcr7/4EOArs/kc8gKAMAGAMAGAMAGAMAGAMAGAMAGAsG2Z7/Fne8ZTe0jgUsP59gKAMAGAMAGAMAGAMAGAMAGAMAGAsDdpOAoQeLvfsAAAAABJRU5ErkJggg==");
         --card-photo-frame: url("data:image/png;base64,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");
+        /* カード外側のフチの色。paintCardDeco が「わくの色」と
+           同じ色を入れる（じゅうみんカードとそろえた形） */
+        --card-edge: #17171c;
         position: relative;
         container-type: inline-size;
         width: min(300px, 88vw, 46dvh);
@@ -2524,8 +2527,15 @@
         display: flex;
         flex-direction: column;
         align-items: center;
+        /* じゅうみんカードとそろえた角丸とフチ。角丸は実寸
+           （54×86mmのカードで半径3mm）と同じ割合。フチは
+           中身の配置をずらさないよう内側の影で描き、太さは
+           カード幅300px前後で6px（幅の約2%）になる形。
+           色は「わくの色」と同じ（--card-edge） */
+        border-radius: 5.56% / 3.49%;
+        overflow: hidden;
         /* 黒い画面の上に置いた1枚として、硬い影で浮かせる */
-        box-shadow: 6px 6px 0 #26262e;
+        box-shadow: inset 0 0 0 6px var(--card-edge), 6px 6px 0 #26262e;
       }
       /* 写真の部分：部屋の窓と同じ暗い地に、その子の絵を置く。
          わざとシールの場所を空けるため、幅はほんの少しだけ絞る。
@@ -14768,6 +14778,8 @@
            「おまかせ」）は色付け済みの絵が無いので、白い枠の絵を型に
            して --card-frame-color で塗る（.custom-frame） */
         var frameColor = decoEffectiveColor(c, "frame");
+        /* カード外側のフチは、わくの色と同じにする */
+        page.style.setProperty("--card-edge", frameColor);
         var customFrame = isCustomDecoColor(c.frame) ||
           (!c.frame && isCustomDecoColor(c.bg));
         page.classList.toggle("custom-frame", customFrame);
@@ -14897,6 +14909,23 @@
         ctx.fillRect(rect.x * scale, rect.y * scale, rect.w * scale, rect.h * scale);
         ctx.restore();
       }
+      /* カード外側の角丸の形（じゅうみんカードと同じ割合：
+         半径はカード幅の約5.56%） */
+      function cardOuterPath(ctx, w, h, inset) {
+        var r = Math.max(0, w * 0.0556 - inset);
+        var x = inset, y = inset, rw = w - inset * 2, rh = h - inset * 2;
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + rw - r, y);
+        ctx.arcTo(x + rw, y, x + rw, y + r, r);
+        ctx.lineTo(x + rw, y + rh - r);
+        ctx.arcTo(x + rw, y + rh, x + rw - r, y + rh, r);
+        ctx.lineTo(x + r, y + rh);
+        ctx.arcTo(x, y + rh, x, y + rh - r, r);
+        ctx.lineTo(x, y + r);
+        ctx.arcTo(x, y, x + r, y, r);
+        ctx.closePath();
+      }
       /* 枠の絵を置く。じぶんで作った色の時は白い枠の絵をその色に
          塗り替えてから置く（画面のマスク塗りと同じ） */
       function drawCardFrame(ctx, img, rect, scale, tint) {
@@ -14995,6 +15024,7 @@
         var snap = {
           w: origin.width, h: origin.height,
           bg: window.getComputedStyle(page).backgroundColor,
+          edge: (page.style.getPropertyValue("--card-edge") || "").trim() || "#17171c",
           portraitRect: cardRelRect(portrait, origin),
           portraitBg: window.getComputedStyle(portrait).backgroundColor,
           photoFrameSrc: cardFrameSrc(page, "--card-photo-frame",
@@ -15066,8 +15096,24 @@
           canvas.height = Math.round(snap.h * scale);
           var ctx = canvas.getContext("2d");
           ctx.imageSmoothingEnabled = false;
-          ctx.fillStyle = snap.bg;
+          /* 外側はじゅうみんカードとそろえた角丸で切り取り、
+             角の外は透明のままにする。フチは「わくの色」と
+             同じ色で、太さはカード幅の約2%（画面表示と同じ割合。
+             中身より先に描くので、シール等はフチの上に貼れる）。
+             フチは線で引かず、まず外形いっぱいをフチの色で塗って
+             から内側をカードの色で塗る。線だと中心合わせや
+             境目のぼやけでフチの外側にカードの色が残って
+             見えることがあるため、塗り分けでフチを外形の
+             ふちまでぴったり届かせる */
+          ctx.save();
+          cardOuterPath(ctx, canvas.width, canvas.height, 0);
+          ctx.clip();
+          var edgeW = canvas.width * 0.02;
+          ctx.fillStyle = snap.edge;
           ctx.fillRect(0, 0, canvas.width, canvas.height);
+          cardOuterPath(ctx, canvas.width, canvas.height, edgeW);
+          ctx.fillStyle = snap.bg;
+          ctx.fill();
           /* 写真：地・その子の絵・段付きの枠 */
           fillCardClip(ctx, snap.portraitRect, CARD_PHOTO_CLIP, scale, snap.portraitBg);
           ctx.drawImage(imgs[0], snap.monster.rect.x * scale, snap.monster.rect.y * scale,
@@ -15131,6 +15177,7 @@
               snap.kira.rect.w * scale, snap.kira.rect.h * scale);
             ctx.restore();
           }
+          ctx.restore();
           return canvas.toDataURL("image/png");
         });
       }
