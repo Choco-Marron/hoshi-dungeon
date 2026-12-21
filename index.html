@@ -7206,12 +7206,14 @@
          おくりものと にんぎょうも、同じ並びの中に192以上の
          番号で持つ（clearItemsToBytes。証の番号は191以下）。
          発行した人のプレイヤーID（じゅうみんカード CHC1- のIDと
-         同じ16バイト）は、その後ろに [255][ID 16バイト] を足して
-         持つ（255は証にも思い出にも使わない区切り。モンスター
-         ルーム側の発行と同形式）。証も思い出も無い時は
-         [名前][0][255][ID] になる。IDの中に0や255のバイトが
-         あっても壊れないよう、読む時は末尾16バイトを固定長で
-         切り取る（decodeQrCode）。
+         同じ16バイト）とじゅうみん名は、その後ろに
+         [255][ID 16バイト][じゅうみん名（UTF-8）] を足して持つ
+         （255は証にも思い出にも使わない区切り。モンスタールーム側の
+         発行と同形式）。証も思い出も無い時は
+         [名前][0][255][ID][じゅうみん名] になる。読む時は255の
+         区切りからIDを固定長16バイトで切り取り、その後ろ全部を
+         じゅうみん名として読む（decodeQrCode）。じゅうみん名の
+         無い旧形式（[255][ID] で終わる形）もそのまま読める。
          ベビーは1匹で、ダンジョンでは自分の子だけが戦うので、
          あいぼうにできるのは、入口で登録したじゅうみんカードと
          IDが一致するカードだけ。友達の子と、IDの無い古いカードは
@@ -7468,6 +7470,12 @@
         "gachaDoku", "gachaKurayami", "gachaShibire", "gachaYakedo",
         "gachaLightOn", "gachaLightOff"];
 
+      /* じゅうみん名は12文字まで（じゅうみんカードと同じ上限） */
+      function sliceOwnerName(v) {
+        return Array.from(typeof v === "string" ? v : "")
+          .slice(0, 12).join("");
+      }
+
       /* 発行した人のプレイヤーID（16バイト）の検証。
          バイト列の形と、32文字の16進文字列の形の両方を受ける。
          形が違えば null（＝IDの無いカードとして扱う） */
@@ -7545,24 +7553,44 @@
            付いていることがある（クリア証カード）。0の手前までが
            名前で、後ろは証（191以下）とクリアの思い出（192以上。
            クリアした時の おくりものと にんぎょう）。
-           さらにその後ろに [255][発行した人のID 16バイト] が
-           付いていることがある（証が無い時は [名前][0][255][ID]。
-           255は証にも思い出にも使わない区切りで、モンスター
-           ルーム側の発行と同形式）。IDの中には0や255のバイトも
-           入りうるので、区切りを探すのではなく、末尾16バイトを
-           固定長で切り取る。証と思い出の番号は1〜254のため、
-           末尾から17バイト目が255（念のため0も受ける）なら、
-           その後ろ16バイトがIDで間違いない。
-           付いていない今までのカードはそのまま読めるが、
+           さらにその後ろに
+           [255][発行した人のID 16バイト][じゅうみん名（UTF-8）] が
+           付いていることがある（証が無い時は
+           [名前][0][255][ID][じゅうみん名]。255は証にも思い出にも
+           使わない区切りで、モンスタールーム側の発行と同形式）。
+           証と思い出の番号は1〜254なので、255が現れたらそこが
+           区切りで間違いない。区切りの直後16バイトを固定長で
+           IDとして切り取り、その後ろ全部をじゅうみん名として読む。
+           じゅうみん名の無い旧形式（[255][ID] で終わる形）も
+           そのまま読める。念のため、区切りが0でIDが末尾16バイトに
+           ある旧い形も受ける。
+           IDが付いていない今までのカードはそのまま読めるが、
            IDが無いのでダンジョンのあいぼうにはできない */
         var rest = bytes.slice(pos);
         var nameEnd = rest.indexOf(0);
         var nameBytes = nameEnd < 0 ? rest : rest.slice(0, nameEnd);
         var tailBytes = nameEnd < 0 ? [] : rest.slice(nameEnd + 1);
         var ownerId = null;
-        if (tailBytes.length >= 17 &&
-            (tailBytes[tailBytes.length - 17] === 255 ||
-             tailBytes[tailBytes.length - 17] === 0)) {
+        var ownerName = "";
+        var ownerSep = tailBytes.indexOf(255);
+        if (ownerSep >= 0) {
+          if (tailBytes.length >= ownerSep + 17) {
+            ownerId = sanitizeOwnerId(
+              tailBytes.slice(ownerSep + 1, ownerSep + 17));
+            if (ownerId) {
+              var ownerNameRaw = "";
+              tailBytes.slice(ownerSep + 17).forEach(function (b) {
+                ownerNameRaw += String.fromCharCode(b);
+              });
+              try {
+                ownerName = sliceOwnerName(
+                  decodeURIComponent(escape(ownerNameRaw)));
+              } catch (e3) { ownerName = ""; }
+            }
+          }
+          tailBytes = tailBytes.slice(0, ownerSep);
+        } else if (tailBytes.length >= 17 &&
+                   tailBytes[tailBytes.length - 17] === 0) {
           ownerId = sanitizeOwnerId(tailBytes.slice(-16));
           tailBytes = tailBytes.slice(0, -17);
         }
@@ -7577,6 +7605,7 @@
         return {
           name: sliceName(name), stage: stage, cv: cv, av: av,
           stats: stats, moves: moves, ownerId: ownerId,
+          ownerName: ownerName,
           card: normalizeCard({
             bg: colors[0], photo: colors[1], frame: colors[2],
             text: colors[3], face: QR_FACE_KEYS[faceIdx],
@@ -7625,7 +7654,9 @@
           // ダンジョンのあいぼうにはできない
           var ownerId = sanitizeOwnerId(o.ownerId || o.playerId || o.oid ||
             (isRecord(o.d) ? o.d.ownerId : null));
-          return { name: nm, stage: o.st, cv: cv, av: av, stats: { power: clStat(o.p), speed: clStat(o.s), tough: clStat(o.t) }, moves: mv, card: card, ownerId: ownerId };
+          var ownerName = sliceOwnerName(o.ownerName || o.playerName ||
+            (isRecord(o.d) ? o.d.ownerName : ""));
+          return { name: nm, stage: o.st, cv: cv, av: av, stats: { power: clStat(o.p), speed: clStat(o.s), tough: clStat(o.t) }, moves: mv, card: card, ownerId: ownerId, ownerName: ownerName };
         } catch (e) { return null; }
       }
 
@@ -14485,9 +14516,10 @@
         /* クリアの証と、クリアした時に持っていた おくりものと
            にんぎょう：名前の後ろに [0][証の番号…][思い出の番号…]
            を足す（思い出は192以上。clearItemsToBytes）。
-           発行した人のIDは、その後ろに [255][ID 16バイト] を足す
-           （証が無い時は [名前][0][255][ID]。モンスタールーム側の
-           発行と同形式）。クリア証カードを
+           発行した人のIDとじゅうみん名は、その後ろに
+           [255][ID 16バイト][じゅうみん名（UTF-8）] を足す
+           （証が無い時は [名前][0][255][ID][じゅうみん名]。
+           モンスタールーム側の発行と同形式）。クリア証カードを
            発行し直す時も、連れてきた子のIDがそのまま残る。
            どれも無い時は足さないので、今までのカードのコードは
            1文字も変わらない。証や思い出を知らない古い側でも
@@ -14501,6 +14533,11 @@
           if (ownerId) {
             bytes.push(255);
             ownerId.forEach(function (b) { bytes.push(b); });
+            var ownerNameUtf = unescape(encodeURIComponent(
+              sliceOwnerName(d.ownerName || d.playerName)));
+            for (var oi = 0; oi < ownerNameUtf.length; oi++) {
+              bytes.push(ownerNameUtf.charCodeAt(oi));
+            }
           }
         }
         var bin = "";
@@ -15324,7 +15361,8 @@
         paintCardQrBox($("issueQr"), {
           name: data.name || "", stage: data.stage, cv: data.cv, av: data.av,
           stats: data.stats, moves: data.moves.slice(), card: c,
-          ownerId: data.ownerId || null
+          ownerId: data.ownerId || null,
+          ownerName: data.ownerName || ""
         });
       }
       $("issueSaveBtn").addEventListener("click", function () {
